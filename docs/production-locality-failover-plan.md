@@ -43,6 +43,63 @@ internal service names, make cross-DC traffic opt-in. The safer rollout model is
 3. explicitly mark only approved failover services as mesh-wide;
 4. add locality failover policy for those approved services.
 
+## BFF to API Migration Case
+
+In the production topology, `bff` and `api` are separate clusters in `dc1`.
+`bff` services currently call `api` services through a separate HA load balancer,
+for example:
+
+```properties
+service.url=http://service-a.internal.lb.internal.com
+```
+
+This host is not a Kubernetes service host, so Istio namespace sameness does not
+combine it with services from `api-dc1` or `api-dc2`. Enabling multicluster
+discovery does not automatically rewrite this traffic to Kubernetes services.
+Traffic using the existing LB DNS name continues to use the existing load
+balancer.
+
+The multicluster blast radius appears when a BFF integration is explicitly
+migrated to a Kubernetes service host, for example:
+
+```properties
+service.url=http://service-a.api-namespace.svc.cluster.local:8080
+```
+
+or, only when BFF pods run in the same namespace as the API service:
+
+```properties
+service.url=http://service-a:8080
+```
+
+If `api-dc1` and `api-dc2` contain the same service name and namespace, that
+Kubernetes service host becomes a combined mesh service with endpoints from both
+API clusters.
+
+For this topology, label regions as follows:
+
+```text
+bff cluster nodes:     topology.kubernetes.io/region=dc1
+api-dc1 cluster nodes: topology.kubernetes.io/region=dc1
+api-dc2 cluster nodes: topology.kubernetes.io/region=dc2
+```
+
+Then migrate one BFF integration at a time:
+
+1. create the `DestinationRule` for the target API service;
+2. verify `api-dc1` and `api-dc2` endpoint locality;
+3. change one BFF `service.url` from the LB DNS name to the Kubernetes service
+   host;
+4. verify BFF traffic goes to `api-dc1` while healthy;
+5. verify controlled failover to `api-dc2`;
+6. repeat per service.
+
+If there are no matching service names and namespaces between unrelated
+clusters, and BFF still uses only LB DNS names, global `clusterLocal: true` is
+not required for this specific blast-radius control. Keep the namespace
+sameness audit in the rollout plan; use global `clusterLocal: true` when there
+are matching internal service names that must not become cross-DC services.
+
 ## 1. Audit Current Topology and Scheduling Usage
 
 Check existing node topology labels. Do not overwrite existing production
@@ -106,11 +163,15 @@ kubectl --context "$CTX_DC2" get nodes \
   -L topology.kubernetes.io/region,topology.kubernetes.io/zone
 ```
 
-## 3. Make Cross-DC Service Discovery Opt-In
+## 3. Make Cross-DC Service Discovery Opt-In When Needed
 
 Before exchanging remote secrets, configure Istio so services stay cluster-local
 by default. This prevents existing internal service calls from unexpectedly
 balancing across `dc1` and `dc2` as soon as multicluster discovery is enabled.
+Use this safeguard when the namespace sameness audit finds matching service
+names that must remain local. If the BFF/API topology has no unrelated matching
+service names and BFF still uses LB DNS names, this step can be skipped for
+blast-radius control.
 
 Add this to the Istio `MeshConfig` in both clusters using the production install
 method for the environment.
