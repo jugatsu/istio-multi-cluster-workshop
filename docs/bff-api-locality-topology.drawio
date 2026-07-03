@@ -1,0 +1,124 @@
+<mxfile host="app.diagrams.net" modified="2026-07-03T00:00:00.000Z" agent="codex" version="24.7.17" type="device">
+  <diagram id="bff-api-locality" name="BFF API Locality Failover">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" value="Istio multicluster topology: BFF in dc1, API providers in dc1/dc2" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=22;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="230" y="20" width="1130" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="dc1" value="dc1" style="swimlane;html=1;rounded=1;whiteSpace=wrap;startSize=34;fillColor=#eaf4ff;strokeColor=#4a90e2;fontSize=16;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="60" y="90" width="900" height="720" as="geometry" />
+        </mxCell>
+        <mxCell id="dc2" value="dc2" style="swimlane;html=1;rounded=1;whiteSpace=wrap;startSize=34;fillColor=#fff4e6;strokeColor=#d88a24;fontSize=16;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="1020" y="90" width="500" height="720" as="geometry" />
+        </mxCell>
+
+        <mxCell id="bff-cluster" value="Kubernetes cluster: bff&lt;br&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;region=dc1&lt;/font&gt;" style="swimlane;html=1;rounded=1;whiteSpace=wrap;startSize=48;fillColor=#ffffff;strokeColor=#4a90e2;fontSize=14;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="100" y="150" width="350" height="410" as="geometry" />
+        </mxCell>
+        <mxCell id="api-dc1-cluster" value="Kubernetes cluster: api-dc1&lt;br&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;region=dc1&lt;/font&gt;" style="swimlane;html=1;rounded=1;whiteSpace=wrap;startSize=48;fillColor=#ffffff;strokeColor=#4a90e2;fontSize=14;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="560" y="150" width="350" height="410" as="geometry" />
+        </mxCell>
+        <mxCell id="api-dc2-cluster" value="Kubernetes cluster: api-dc2&lt;br&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;region=dc2&lt;/font&gt;" style="swimlane;html=1;rounded=1;whiteSpace=wrap;startSize=48;fillColor=#ffffff;strokeColor=#d88a24;fontSize=14;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="1090" y="150" width="360" height="410" as="geometry" />
+        </mxCell>
+
+        <mxCell id="bff-apps" value="BFF services&lt;br&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;Istio sidecars&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#4a90e2;fontSize=14;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="145" y="245" width="260" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="bff-config" value="Current config&lt;br&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;service.url=http://service-a.internal.lb.internal.com&lt;/font&gt;&lt;br&gt;&lt;br&gt;Target config&lt;br&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;service.url=http://service-a.api-namespace.svc.cluster.local:8080&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8f9fa;strokeColor=#6c757d;fontSize=12;align=left;spacing=10" vertex="1" parent="1">
+          <mxGeometry x="125" y="360" width="300" height="135" as="geometry" />
+        </mxCell>
+
+        <mxCell id="api-dc1-ns" value="namespace: api-namespace" style="swimlane;html=1;rounded=1;whiteSpace=wrap;startSize=30;fillColor=#f8fbff;strokeColor=#4a90e2;fontSize=13;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="600" y="235" width="270" height="235" as="geometry" />
+        </mxCell>
+        <mxCell id="api-dc2-ns" value="namespace: api-namespace" style="swimlane;html=1;rounded=1;whiteSpace=wrap;startSize=30;fillColor=#fffaf2;strokeColor=#d88a24;fontSize=13;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="1135" y="235" width="270" height="235" as="geometry" />
+        </mxCell>
+
+        <mxCell id="api-dc1-service-a" value="Service: service-a&lt;br&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;service-a.api-namespace.svc.cluster.local:8080&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#2e7d32;fontSize=13;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="625" y="285" width="220" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="api-dc1-pods" value="provider pods&lt;br&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;endpoint locality: dc1//&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e9f7e8;strokeColor=#2e7d32;fontSize=12" vertex="1" parent="1">
+          <mxGeometry x="645" y="385" width="180" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="api-dc2-service-a" value="Service: service-a&lt;br&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;same name + namespace&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#2e7d32;fontSize=13;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="1160" y="285" width="220" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="api-dc2-pods" value="provider pods&lt;br&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;endpoint locality: dc2//&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e9f7e8;strokeColor=#2e7d32;fontSize=12" vertex="1" parent="1">
+          <mxGeometry x="1180" y="385" width="180" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="lb" value="Existing HA LB&lt;br&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;service-a.internal.lb.internal.com&lt;/font&gt;" style="shape=hexagon;perimeter=hexagonPerimeter2;whiteSpace=wrap;html=1;fixedSize=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=13;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="470" y="615" width="190" height="90" as="geometry" />
+        </mxCell>
+
+        <mxCell id="istio-mesh" value="Istio multicluster mesh&lt;br&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;remote discovery + east-west gateways + shared trust&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e8ff;strokeColor=#8e44ad;fontSize=14;fontStyle=1;dashed=1" vertex="1" parent="1">
+          <mxGeometry x="470" y="760" width="610" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="dr" value="DestinationRule: service-a-locality-failover&lt;br&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;host: service-a.api-namespace.svc.cluster.local&lt;br&gt;from dc1 to dc2 + outlierDetection&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=13;fontStyle=1;align=left;spacing=10" vertex="1" parent="1">
+          <mxGeometry x="690" y="615" width="360" height="110" as="geometry" />
+        </mxCell>
+
+        <mxCell id="legend" value="Legend&lt;br&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;solid gray: current LB path&lt;br&gt;solid green: target local-first mesh path&lt;br&gt;dashed orange: failover path&lt;br&gt;purple dashed box: Istio multicluster discovery plane&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8f9fa;strokeColor=#6c757d;fontSize=12;align=left;spacing=10" vertex="1" parent="1">
+          <mxGeometry x="1150" y="610" width="300" height="125" as="geometry" />
+        </mxCell>
+
+        <mxCell id="edge-current-lb-1" value="current traffic&lt;br&gt;via LB DNS" style="endArrow=classic;html=1;rounded=0;strokeWidth=2;strokeColor=#666666;fontSize=11;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto" edge="1" parent="1" source="bff-apps" target="lb">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="410" y="450" as="sourcePoint" />
+            <mxPoint x="510" y="615" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-current-lb-2" value="current backend path" style="endArrow=classic;html=1;rounded=0;strokeWidth=2;strokeColor=#666666;fontSize=11;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto" edge="1" parent="1" source="lb" target="api-dc1-service-a">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="660" y="615" as="sourcePoint" />
+            <mxPoint x="700" y="355" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="edge-target-local" value="target: Kubernetes service host&lt;br&gt;local-first to dc1" style="endArrow=classic;html=1;rounded=0;strokeWidth=3;strokeColor=#2e7d32;fontSize=11;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto" edge="1" parent="1" source="bff-apps" target="api-dc1-service-a">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="405" y="280" as="sourcePoint" />
+            <mxPoint x="625" y="320" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="edge-failover" value="failover when dc1 endpoints unavailable" style="endArrow=classic;html=1;rounded=0;strokeWidth=2;strokeColor=#d88a24;fontSize=11;dashed=1;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto" edge="1" parent="1" source="bff-apps" target="api-dc2-service-a">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="405" y="245" as="sourcePoint" />
+            <mxPoint x="1160" y="320" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="515" y="210" />
+              <mxPoint x="1025" y="210" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="edge-same-service" value="same service name + namespace =&lt;br&gt;one mesh service after opt-in" style="endArrow=none;html=1;rounded=0;strokeWidth=2;strokeColor=#8e44ad;fontSize=11;dashed=1;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto" edge="1" parent="1" source="api-dc1-service-a" target="api-dc2-service-a">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="845" y="320" as="sourcePoint" />
+            <mxPoint x="1160" y="320" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="edge-dr-to-local" value="" style="endArrow=open;html=1;rounded=0;strokeWidth=1;strokeColor=#d6b656;dashed=1;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto" edge="1" parent="1" source="dr" target="api-dc1-service-a">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-dr-to-remote" value="" style="endArrow=open;html=1;rounded=0;strokeWidth=1;strokeColor=#d6b656;dashed=1;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto" edge="1" parent="1" source="dr" target="api-dc2-service-a">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="note" value="Migration approach&lt;br&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;1. Keep existing LB URLs unchanged by default.&lt;br&gt;2. Add api-dc2 with same services/namespaces as api-dc1.&lt;br&gt;3. Add DestinationRule for one API service.&lt;br&gt;4. Change one BFF service.url to the Kubernetes service host.&lt;br&gt;5. Validate local-first to api-dc1 and failover to api-dc2.&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e6fffb;strokeColor=#00a3a3;fontSize=13;fontStyle=1;align=left;spacing=10" vertex="1" parent="1">
+          <mxGeometry x="100" y="610" width="330" height="155" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
