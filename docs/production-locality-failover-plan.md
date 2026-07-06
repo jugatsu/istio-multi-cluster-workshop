@@ -45,7 +45,7 @@ internal service names, make cross-DC traffic opt-in. The safer rollout model is
 
 ## BFF to API Migration Case
 
-In the production topology, `bff` and `api` are separate clusters in `dc1`.
+In the production topology, `bff-dc1` and `api-dc1` are separate clusters in `dc1`.
 `bff` services currently call `api` services through a separate HA load balancer,
 for example:
 
@@ -79,7 +79,7 @@ API clusters.
 For this topology, label regions as follows:
 
 ```text
-bff cluster nodes:     topology.kubernetes.io/region=dc1
+bff-dc1 cluster nodes: topology.kubernetes.io/region=dc1
 api-dc1 cluster nodes: topology.kubernetes.io/region=dc1
 api-dc2 cluster nodes: topology.kubernetes.io/region=dc2
 ```

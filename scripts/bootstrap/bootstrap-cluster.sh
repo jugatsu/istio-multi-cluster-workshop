@@ -7,10 +7,10 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/../lib/common.sh"
 
 CLUSTER="${1:-}"
-[ -n "$CLUSTER" ] || die "usage: $0 <cluster1|cluster2>"
+[ -n "$CLUSTER" ] || die "usage: $0 <bff-dc1|api-dc1|api-dc2>"
 
 case "$CLUSTER" in
-  cluster1|cluster2) ;;
+  bff-dc1|api-dc1|api-dc2) ;;
   *) die "unsupported cluster: ${CLUSTER}" ;;
 esac
 
@@ -27,8 +27,28 @@ done
 install_cni() {
   case "$CNI" in
     calico)
+      local cache_dir="${ISTIO_LAB_CACHE_DIR:-${XDG_CACHE_HOME:-${HOME}/.cache}/istio-kind-lab}"
+      local calico_url="https://raw.githubusercontent.com/projectcalico/calico/${CALICO_VERSION}/manifests/calico.yaml"
+      local calico_manifest="${cache_dir}/calico-${CALICO_VERSION}.yaml"
+      local tmp_manifest="${calico_manifest}.tmp"
+
+      require_cmd curl
       log "Installing Calico on ${CLUSTER}"
-      kubectl --context="$CONTEXT" apply -f "https://raw.githubusercontent.com/projectcalico/calico/${CALICO_VERSION}/manifests/calico.yaml"
+      if [ ! -s "$calico_manifest" ]; then
+        mkdir -p "$cache_dir"
+        for attempt in 1 2 3 4 5; do
+          if curl -fsSL "$calico_url" -o "$tmp_manifest"; then
+            mv "$tmp_manifest" "$calico_manifest"
+            break
+          fi
+
+          rm -f "$tmp_manifest"
+          sleep "$((attempt * 5))"
+        done
+      fi
+
+      [ -s "$calico_manifest" ] || die "failed to download Calico manifest: ${calico_url}"
+      kubectl --context="$CONTEXT" apply -f "$calico_manifest"
       wait_rollout "$CONTEXT" kube-system daemonset/calico-node 10m
       wait_rollout "$CONTEXT" kube-system deployment/calico-kube-controllers 10m
       ;;

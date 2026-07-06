@@ -4,7 +4,7 @@
 This repository is a local Istio multicluster lab for Kind.
 
 - `Taskfile.yaml`: primary orchestration entry point.
-- `kind/`: Kind cluster definitions (`cluster1.yaml`, `cluster2.yaml`).
+- `kind/`: Kind cluster definitions (`bff-dc1.yaml`, `api-dc1.yaml`, `api-dc2.yaml`).
 - `scripts/bootstrap/`: cluster bootstrap, mesh linking, and app deployment scripts.
 - `scripts/certs/`: certificate generation helpers.
 - `scripts/lib/`: shared shell utilities (logging, validation, rollout waits).
@@ -15,8 +15,15 @@ This repository is a local Istio multicluster lab for Kind.
 ## Locality-Aware Routing Notes
 The lab models two data centers as Kubernetes regions:
 
-- `cluster1` nodes use `topology.kubernetes.io/region=dc1`.
-- `cluster2` nodes use `topology.kubernetes.io/region=dc2`.
+- `bff-dc1` nodes use `topology.kubernetes.io/region=dc1`.
+- `api-dc1` nodes use `topology.kubernetes.io/region=dc1`.
+- `api-dc2` nodes use `topology.kubernetes.io/region=dc2`.
+
+The default app deployment is role-based:
+
+- `bff-dc1` gets only `curl`.
+- `api-dc1` gets only `helloworld` with `SERVICE_VERSION=dc1`.
+- `api-dc2` gets only `helloworld` with `SERVICE_VERSION=dc2`.
 
 `manifests/apps/helloworld-locality-failover.yaml` is an opt-in `DestinationRule`
 for local-first `helloworld` traffic with failover between `dc1` and `dc2`.
@@ -32,10 +39,10 @@ Run from repo root:
 
 - `mise install`: install pinned CLI toolchain from `.mise.toml`.
 - `task doctor`: verify required tools are installed.
-- `task bootstrap`: full two-cluster environment setup.
+- `task bootstrap`: full BFF/API three-cluster environment setup.
 - `task bootstrap SKIP_APPS=1`: bootstrap without sample apps.
 - `task verify`: post-bootstrap validation (`kubectl get pods`, `istioctl remote-clusters`).
-- `task down`: delete both Kind clusters.
+- `task down`: delete all Kind clusters.
 - `task reset`: delete clusters and generated certs.
 
 ## Coding Style & Naming Conventions
@@ -43,8 +50,8 @@ Primary language is Bash plus YAML manifests.
 
 - Bash scripts should use `#!/usr/bin/env bash` and `set -euo pipefail`.
 - Prefer shared helpers in `scripts/lib/common.sh` (`log`, `die`, `require_cmd`).
-- Use lowercase, dash-separated file names (for example, `deploy-apps.sh`, `cluster1-lb.yaml`).
-- Keep cluster naming consistent: `cluster1`, `cluster2`, contexts `kind-cluster1`, `kind-cluster2`.
+- Use lowercase, dash-separated file names (for example, `deploy-apps.sh`, `api-dc1-lb.yaml`).
+- Keep cluster naming consistent: `bff-dc1`, `api-dc1`, `api-dc2`, contexts `kind-bff-dc1`, `kind-api-dc1`, `kind-api-dc2`.
 
 ## Testing Guidelines
 There is no unit-test suite in this lab; validation is integration-focused.

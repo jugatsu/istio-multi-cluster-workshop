@@ -9,20 +9,25 @@ source "${SCRIPT_DIR}/../lib/common.sh"
 require_cmd istioctl
 require_cmd kubectl
 
-log "Creating remote secret: cluster2 -> cluster1"
-istioctl create-remote-secret \
-  --context=kind-cluster2 \
-  --server=https://cluster2-control-plane:6443 \
-  --name=cluster2 | \
-  kubectl --context=kind-cluster1 apply -f -
+create_remote_secret() {
+  local from_cluster="$1"
+  local to_cluster="$2"
 
-log "Creating remote secret: cluster1 -> cluster2"
-istioctl create-remote-secret \
-  --context=kind-cluster1 \
-  --server=https://cluster1-control-plane:6443 \
-  --name=cluster1 | \
-  kubectl --context=kind-cluster2 apply -f -
+  log "Creating remote secret: ${from_cluster} -> ${to_cluster}"
+  istioctl create-remote-secret \
+    --context="kind-${from_cluster}" \
+    --server="https://${from_cluster}-control-plane:6443" \
+    --name="${from_cluster}" | \
+    kubectl --context="kind-${to_cluster}" apply -f -
+}
+
+create_remote_secret api-dc1 bff-dc1
+create_remote_secret bff-dc1 api-dc1
+
+create_remote_secret api-dc2 bff-dc1
+create_remote_secret bff-dc1 api-dc2
 
 log "Verifying remote cluster visibility"
-istioctl remote-clusters --context=kind-cluster1
-istioctl remote-clusters --context=kind-cluster2
+istioctl remote-clusters --context=kind-bff-dc1
+istioctl remote-clusters --context=kind-api-dc1
+istioctl remote-clusters --context=kind-api-dc2

@@ -3,9 +3,11 @@ name: istio-eastwestgateway
 labels:
   istio: eastwestgateway
   app: istio-eastwestgateway
-  topology.istio.io/network: network2
+  topology.istio.io/network: network-api-dc2
 service:
   type: LoadBalancer
+  annotations:
+    metallb.io/loadBalancerIPs: 172.20.255.43
   ports:
     - name: status-port
       port: 15021
@@ -20,4 +22,4 @@ service:
       port: 15017
       targetPort: 15017
 env:
-  ISTIO_META_REQUESTED_NETWORK_VIEW: "network2"
+  ISTIO_META_REQUESTED_NETWORK_VIEW: "network-api-dc2"

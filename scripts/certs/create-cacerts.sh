@@ -9,7 +9,7 @@ MAKEFILE="${SCRIPT_DIR}/Makefile.selfsigned.mk"
 
 CLUSTERS=("${@:-}")
 if [ "${#CLUSTERS[@]}" -eq 1 ] && [ -z "${CLUSTERS[0]}" ]; then
-  CLUSTERS=(cluster1 cluster2)
+  CLUSTERS=(bff-dc1 api-dc1 api-dc2)
 fi
 
 for cmd in make openssl; do
@@ -29,10 +29,10 @@ mkdir -p "$OUT_DIR"
 
   for cluster in "${CLUSTERS[@]}"; do
     case "$cluster" in
-      cluster1|cluster2)
+      bff-dc1|api-dc1|api-dc2)
         ;;
       *)
-        echo "unsupported cluster name: $cluster (expected cluster1 or cluster2)" >&2
+        echo "unsupported cluster name: $cluster (expected bff-dc1, api-dc1, or api-dc2)" >&2
         exit 1
         ;;
     esac

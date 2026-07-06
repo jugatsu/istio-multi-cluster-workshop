@@ -6,8 +6,7 @@ Thumbs.db
 *~
 
 # Generated certificates and keys (keep scripts/certs Makefiles tracked)
-certs/cluster1/
-certs/cluster2/
+certs/*/
 certs/root-cert.pem
 certs/root-key.pem
 certs/root-cert.srl

@@ -28,6 +28,10 @@ spec:
       app: curl
   template:
     metadata:
+      annotations:
+        proxy.istio.io/config: |
+          proxyMetadata:
+            ISTIO_META_DNS_CAPTURE: "true"
       labels:
         app: curl
     spec:

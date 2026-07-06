@@ -9,7 +9,7 @@ vars:
 
 tasks:
   bootstrap:
-    desc: Bootstrap two kind clusters with Istio multicluster and sample apps
+    desc: Bootstrap BFF/API kind clusters with Istio multicluster and sample apps
     cmds:
       - task: doctor
       - task: clusters:create
@@ -27,13 +27,13 @@ tasks:
     desc: Check required CLI tools
     cmds:
       - >-
-        bash -c 'for c in kind kubectl helm istioctl task make openssl; do command -v "$c" >/dev/null || { echo "missing: $c" >&2; exit 1; }; done'
+        bash -c 'for c in kind kubectl helm istioctl task make openssl curl; do command -v "$c" >/dev/null || { echo "missing: $c" >&2; exit 1; }; done'
 
   certs:check:
     desc: Check generated cluster CA cert files under certs/
     cmds:
       - >-
-        bash -c 'for cluster in cluster1 cluster2; do for f in ca-cert.pem ca-key.pem root-cert.pem cert-chain.pem; do p="certs/${cluster}/${f}"; [ -f "$p" ] || { echo "missing cert file: $p" >&2; exit 1; }; done; done'
+        bash -c 'for cluster in bff-dc1 api-dc1 api-dc2; do for f in ca-cert.pem ca-key.pem root-cert.pem cert-chain.pem; do p="certs/${cluster}/${f}"; [ -f "$p" ] || { echo "missing cert file: $p" >&2; exit 1; }; done; done'
 
   certs:create:
     desc: Generate self-signed root CA and per-cluster Istio intermediate certs under certs/
@@ -43,7 +43,7 @@ tasks:
   certs:clean:
     desc: Remove generated certs output (root and cluster intermediates)
     cmds:
-      - rm -rf certs/cluster1 certs/cluster2 certs/root-cert.pem certs/root-key.pem certs/root-cert.srl
+      - rm -rf certs/bff-dc1 certs/api-dc1 certs/api-dc2 certs/root-cert.pem certs/root-key.pem certs/root-cert.srl
 
   deps:helm-repo:
     desc: Ensure Istio Helm repo exists
@@ -52,21 +52,23 @@ tasks:
       - helm repo update istio
 
   clusters:create:
-    desc: Create both kind clusters
+    desc: Create all kind clusters
     cmds:
-      - task: k8s:cluster1
-      - task: k8s:cluster2
+      - task: k8s:bff-dc1
+      - task: k8s:api-dc1
+      - task: k8s:api-dc2
 
   clusters:bootstrap:
-    desc: Install CNI, Istio, MetalLB and east-west gateway on both clusters
+    desc: Install CNI, Istio, MetalLB and east-west gateway on all clusters
     cmds:
-      - CNI={{.CNI}} ISTIO_VERSION={{.ISTIO_VERSION}} ./scripts/bootstrap/bootstrap-cluster.sh cluster1
-      - CNI={{.CNI}} ISTIO_VERSION={{.ISTIO_VERSION}} ./scripts/bootstrap/bootstrap-cluster.sh cluster2
+      - CNI={{.CNI}} ISTIO_VERSION={{.ISTIO_VERSION}} ./scripts/bootstrap/bootstrap-cluster.sh bff-dc1
+      - CNI={{.CNI}} ISTIO_VERSION={{.ISTIO_VERSION}} ./scripts/bootstrap/bootstrap-cluster.sh api-dc1
+      - CNI={{.CNI}} ISTIO_VERSION={{.ISTIO_VERSION}} ./scripts/bootstrap/bootstrap-cluster.sh api-dc2
 
   canary:
     desc: Install Istio canary control plane via Helm
     vars:
-      CLUSTER: '{{default "cluster1" .CLUSTER}}'
+      CLUSTER: '{{default "bff-dc1" .CLUSTER}}'
       CANARY: '{{default "canary" .CANARY}}'
     cmds:
       - >-
@@ -78,12 +80,12 @@ tasks:
         --values helm-values/{{.CLUSTER}}/istiod-{{.CANARY}}/values.yaml
 
   mesh:link:
-    desc: Link both clusters for Istio multicluster discovery
+    desc: Link bff-dc1 to both API clusters for Istio multicluster discovery
     cmds:
       - ./scripts/bootstrap/link-clusters.sh
 
   apps:deploy:
-    desc: Deploy sample apps to both clusters
+    desc: Deploy curl to bff-dc1 and helloworld to API clusters
     cmds:
       - if [ "{{.SKIP_APPS}}" = "1" ]; then echo "Skipping apps deployment"; exit 0; fi
       - ./scripts/bootstrap/deploy-apps.sh
@@ -91,29 +93,38 @@ tasks:
   verify:
     desc: Basic post-bootstrap checks
     cmds:
-      - kubectl --context kind-cluster1 get pods -A
-      - kubectl --context kind-cluster2 get pods -A
-      - istioctl remote-clusters --context=kind-cluster1
-      - istioctl remote-clusters --context=kind-cluster2
+      - kubectl --context kind-bff-dc1 get pods -A
+      - kubectl --context kind-api-dc1 get pods -A
+      - kubectl --context kind-api-dc2 get pods -A
+      - istioctl remote-clusters --context=kind-bff-dc1
+      - istioctl remote-clusters --context=kind-api-dc1
+      - istioctl remote-clusters --context=kind-api-dc2
 
-  k8s:cluster1:
-    desc: Create kind cluster1
+  k8s:bff-dc1:
+    desc: Create kind bff-dc1 cluster
     dir: '{{.USER_WORKING_DIR}}'
     cmds:
-      - kind create cluster --config=kind/cluster1.yaml --name cluster1 --image=kindest/node:{{ .K8S_VERSION }}
+      - kind create cluster --config=kind/bff-dc1.yaml --name bff-dc1 --image=kindest/node:{{ .K8S_VERSION }}
 
-  k8s:cluster2:
-    desc: Create kind cluster2
+  k8s:api-dc1:
+    desc: Create kind api-dc1 cluster
     dir: '{{.USER_WORKING_DIR}}'
     cmds:
-      - kind create cluster --config=kind/cluster2.yaml --name cluster2 --image=kindest/node:{{ .K8S_VERSION }}
+      - kind create cluster --config=kind/api-dc1.yaml --name api-dc1 --image=kindest/node:{{ .K8S_VERSION }}
+
+  k8s:api-dc2:
+    desc: Create kind api-dc2 cluster
+    dir: '{{.USER_WORKING_DIR}}'
+    cmds:
+      - kind create cluster --config=kind/api-dc2.yaml --name api-dc2 --image=kindest/node:{{ .K8S_VERSION }}
 
   down:
-    desc: Delete both kind clusters
+    desc: Delete all kind clusters
     dir: '{{.USER_WORKING_DIR}}'
     cmds:
-      - kind delete cluster --name cluster1
-      - kind delete cluster --name cluster2
+      - kind delete cluster --name bff-dc1
+      - kind delete cluster --name api-dc1
+      - kind delete cluster --name api-dc2
 
   reset:
     desc: Tear down clusters and remove generated certs
